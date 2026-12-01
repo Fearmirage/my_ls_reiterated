@@ -30,20 +30,15 @@ char* my_strcat(char* dst, char* src){
 }
 
 int my_strcmp(char* string1, char* string2){
-    char* pointer1 = string1;
-    char* pointer2 = string2;
-    while (*pointer1 != '\0'){
-        if (*pointer2 == '\0'){
-            return -1;
-        };
-        pointer1++;
-        pointer2++;
+    char* p1 = string1; // pointer1
+    char* p2 = string2; // pointer2
+    while (*p1 != '\0' && *p1 == *p2){
+        p1++;
+        p2++;
     };
-    if (*pointer2 == '\0'){
-        return 0;
-    }else{
-        return 1;
-    }
+    if (*p1 > *p2) return 1;
+    if (*p1 < *p2) return -1;
+    return 0;
 }
 
 DIR* safe_opendir(char* dirname){
