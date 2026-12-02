@@ -6,6 +6,12 @@
 #include "get_files.h"
 #include "utils.h"
 
+int file_exists(char* path){ // returns 1 if exists, 0 if it doesn't
+    struct stat buf;
+    if (stat(path,&buf) == 0) return 1;
+    else return 0;
+}
+
 int get_num_of_files(char* dirname,int dot){
     DIR* dir = safe_opendir(dirname);
     if (dir == NULL){

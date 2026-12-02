@@ -5,18 +5,22 @@
 #include "my_ls.h"
 #include "get_files.h"
 
-int simple_ls(char* dirname,int dot,int sort_by_modified){
+int simple_ls(char* path,int dot,int sort_by_modified){
     // ** // Getting contents
-    int len = get_num_of_files(dirname,dot);
-    if(len == -1){
-        printf("my_ls: %s: No such file or directory\n", dirname);
+    int len = get_num_of_files(path,dot);
+    if(len == -1){ // -> path does not lead to a directory
+        if(file_exists(path)){
+            printf("%s\n", path);
+            return 0;
+        }
+        printf("my_ls: %s: No such file or directory\n", path);
         return 1;
     }
-    struct dirent** all_files = get_all_files(dirname,len,dot);
+    struct dirent** all_files = get_all_files(path,len,dot);
     if(all_files == NULL){
         return 1;
     }
-    all_files = sort_files(all_files,len,dirname,sort_by_modified);
+    all_files = sort_files(all_files,len,path,sort_by_modified);
 
     // ** // Printing contents
     for(int i = 0;i < len; i++){
@@ -66,11 +70,12 @@ int ls_on_all_paths(int* options,char** paths,int path_count){
     int did_ls_at_least_once = 0;
     for(int i = 0; i < path_count; i++){
         did_ls_at_least_once = 1;
-        char* dirname = paths[i];
-        if (path_count > 1){
-            printf("%s:\n", dirname);
+        char* path = paths[i];
+        if (path_count > 1 && get_num_of_files(path,0) != -1){
+            // when get_num_of_files(path,0) == -1 is true, path does not lead to a directory
+            printf("%s:\n", path);
         }
-        simple_ls(dirname, options[0], options[1]);
+        simple_ls(path, options[0], options[1]);
 
         if(i != path_count - 1){
             printf("\n");
