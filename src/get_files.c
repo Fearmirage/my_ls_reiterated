@@ -8,7 +8,7 @@
 
 int is_directory(char* path){
     // returns 1 if it is a directory, 0 if it isn't
-    DIR* dir = safe_opendir(path);
+    DIR* dir = opendir(path);
     if(dir == NULL){
         return 0;
     }
@@ -33,7 +33,7 @@ int what_is(char* path){
 }
 
 int get_num_of_files(char* dirname,int dot){
-    DIR* dir = safe_opendir(dirname);
+    DIR* dir = opendir(dirname);
     if (dir == NULL){
         return -1;
     }
@@ -51,7 +51,7 @@ int get_num_of_files(char* dirname,int dot){
 
 struct dirent** get_all_files(char* dirname, int len,int dot){
     //get the amount of files
-    DIR* dir = safe_opendir(dirname);
+    DIR* dir = opendir(dirname);
     if(dir == NULL){
         printf("my_ls: %s: Error opening directory\n",dirname);
         return NULL;

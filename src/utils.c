@@ -40,11 +40,3 @@ int my_strcmp(char* string1, char* string2){
     if (*p1 < *p2) return -1;
     return 0;
 }
-
-DIR* safe_opendir(char* dirname){
-    DIR* dir = opendir(dirname);
-    if (dir == NULL) {
-        return NULL;
-    }
-    return dir;
-}
