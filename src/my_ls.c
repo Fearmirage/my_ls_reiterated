@@ -67,17 +67,24 @@ int get_paths(int argc,char** argv,char* paths_arr[]){
     return path_count;
 }
 int ls_on_all_paths(int* options,char** paths,int path_count){
+    int path_leads_to_dir = 0;
     int did_ls_at_least_once = 0;
     for(int i = 0; i < path_count; i++){
         did_ls_at_least_once = 1;
         char* path = paths[i];
-        if (path_count > 1 && get_num_of_files(path,0) != -1){
-            // when get_num_of_files(path,0) == -1 is true, path does not lead to a directory
+
+        if (get_num_of_files(path,0) == -1) path_leads_to_dir = 0;
+        else{
+            if (path_leads_to_dir == 1) printf("\n"); // previous path was already a dir, return line was already accounted for
+            path_leads_to_dir = 1;
+        }
+        if (path_count > 1 && path_leads_to_dir){
             printf("%s:\n", path);
         }
+
         simple_ls(path, options[0], options[1]);
 
-        if(i != path_count - 1){
+        if(i != path_count - 1 && path_leads_to_dir){
             printf("\n");
         }
     }
