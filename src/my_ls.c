@@ -75,7 +75,7 @@ int ls_on_all_paths(int* options,char** paths,int path_count){
 
         if (get_num_of_files(path,0) == -1) path_leads_to_dir = 0;
         else{
-            if (path_leads_to_dir == 1) printf("\n"); // previous path was already a dir, return line was already accounted for
+            if (path_leads_to_dir != 1 && i != 0) printf("\n");
             path_leads_to_dir = 1;
         }
         if (path_count > 1 && path_leads_to_dir){
