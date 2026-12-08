@@ -54,25 +54,31 @@ int* get_options(int argc, char** argv){
     return option_values;
 }
 void split_sort_files_and_dirs(char* paths_arr[],int path_count,int sort_by_modified){
-    char* files[path_count];
-    char* dirs[path_count];
+    char* files_arr[path_count];
+    char* dirs_arr[path_count];
     int files_i = 0;
     int dirs_i = 0;
 
     for (int paths_i = 0; paths_i < path_count; paths_i++){
         if(is_directory(paths_arr[paths_i])){
-            dirs[dirs_i] = paths_arr[paths_i];
+            dirs_arr[dirs_i] = paths_arr[paths_i];
             dirs_i++;
-            printf("DEBUG:dir: %s\n",paths_arr[paths_i]);
         }else{
-            files[files_i] = paths_arr[paths_i];
+            files_arr[files_i] = paths_arr[paths_i];
             files_i++;
-            printf("DEBUG:file: %s\n",paths_arr[paths_i]);
         }
     }
-    if(sort_by_modified){
-        dirs[dirs_i] = files[files_i];
-        files[files_i] = dirs[dirs_i];
+
+    sort_paths(files_arr,files_i,sort_by_modified); // files_i is now the length of char* files_arr[]
+    sort_paths(dirs_arr,dirs_i,sort_by_modified); // dirs_i is now the length of char* dirs_arr[]
+    // put everything in order inside paths_arr: Files, then Dirs
+    for(int files_j = 0; files_j < files_i; files_j++){
+        paths_arr[files_j] = files_arr[files_j];
+    }
+    int paths_j = files_i;
+    for(int dirs_j = 0; dirs_j < dirs_i; dirs_j++){
+        paths_arr[paths_j] = dirs_arr[dirs_j];
+        paths_j++;
     }
     return;
 }
