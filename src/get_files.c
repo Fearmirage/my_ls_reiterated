@@ -82,7 +82,7 @@ struct timespec get_when_last_modified(struct dirent* file1,char* parent_file){
         exit(1);
     }
     free(path);
-    return buffer.st_atimespec;
+    return buffer.st_mtimespec;
 }
 
 void sort_paths(char** paths,size_t path_count){
