@@ -53,7 +53,30 @@ int* get_options(int argc, char** argv){
     }
     return option_values;
 }
-int get_paths(int argc,char** argv,char* paths_arr[]){
+void split_sort_files_and_dirs(char* paths_arr[],int path_count,int sort_by_modified){
+    char* files[path_count];
+    char* dirs[path_count];
+    int files_i = 0;
+    int dirs_i = 0;
+
+    for (int paths_i = 0; paths_i < path_count; paths_i++){
+        if(is_directory(paths_arr[paths_i])){
+            dirs[dirs_i] = paths_arr[paths_i];
+            dirs_i++;
+            printf("DEBUG:dir: %s\n",paths_arr[paths_i]);
+        }else{
+            files[files_i] = paths_arr[paths_i];
+            files_i++;
+            printf("DEBUG:file: %s\n",paths_arr[paths_i]);
+        }
+    }
+    if(sort_by_modified){
+        dirs[dirs_i] = files[files_i];
+        files[files_i] = dirs[dirs_i];
+    }
+    return;
+}
+int get_paths(int argc,char** argv,char* paths_arr[],int sort_by_modified){
     int path_count = 0;
 
     for (int i = 1; i < argc; i++) {
@@ -62,7 +85,7 @@ int get_paths(int argc,char** argv,char* paths_arr[]){
         }
     }
     if(path_count > 1){
-        sort_paths(paths_arr,path_count);
+        split_sort_files_and_dirs(paths_arr,path_count,sort_by_modified);
     }
     return path_count;
 }
@@ -96,7 +119,7 @@ int list(int argc,char** argv){
         return 1;
     }
     char* paths[argc];
-    int path_count = get_paths(argc,argv,paths);
+    int path_count = get_paths(argc,argv,paths,options[1]);
 
     int did_ls_at_least_once = ls_on_all_paths(options,paths,path_count);
     if (!did_ls_at_least_once){

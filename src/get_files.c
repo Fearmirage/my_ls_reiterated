@@ -70,23 +70,41 @@ struct dirent** get_all_files(char* dirname, int len,int dot){
     return all_files;
 }
 
-struct timespec get_when_last_modified(struct dirent* file1,char* parent_file){
-    size_t size = my_strlen(parent_file) + 1 + my_strlen(file1->d_name) + 1;
-    char* path = malloc(size);
-    path[0] = '\0';
-    my_strcat(path, parent_file); my_strcat(path, "/"); my_strcat(path, file1->d_name);
+struct timespec get_when_last_modified(char* file_name,char* parent_file){
+    char* path;
+    if(*parent_file != '\0'){
+        size_t size = my_strlen(parent_file) + 1 + my_strlen(file_name) + 1;
+        path = malloc(size);
+        path[0] = '\0';
+        my_strcat(path, parent_file); my_strcat(path, "/"); my_strcat(path, file_name);
+    }else{
+        path = file_name;
+    }
     struct stat buffer;
     int status = stat(path,&buffer);
     if (status == -1){
-        printf("[%d] Error while getting file meta data",status);
+        printf("[%d] Error while getting file meta data\n",status);
         exit(1);
     }
     free(path);
     return buffer.st_mtimespec;
 }
 
-void sort_paths(char** paths,size_t path_count){
+int last_modif_compare(char* file1_name,char* file2_name,char* parent_file){
+    struct timespec time_file1 = get_when_last_modified(file1_name,parent_file);
+    struct timespec time_file2 = get_when_last_modified(file2_name,parent_file);
+    if (time_file1.tv_sec != time_file2.tv_sec){
+        return time_file1.tv_sec < time_file2.tv_sec;
+    }else{
+        return time_file1.tv_nsec < time_file2.tv_nsec;
+    }
+}
+
+void sort_paths(char** paths,size_t path_count,int sort_by_modified){
     //Insertion Sort
+    if(sort_by_modified){
+        sort_by_modified = 0; // avoids unused variable error
+    }
     char* key;
     size_t j;
     for(size_t i = 0; i<path_count; i++) {
@@ -100,16 +118,6 @@ void sort_paths(char** paths,size_t path_count){
     }
 }
 
-int last_modif_compare(struct dirent* file1,struct dirent* file2,char* parent_file){
-    struct timespec time_file1 = get_when_last_modified(file1,parent_file);
-    struct timespec time_file2 = get_when_last_modified(file2,parent_file);
-    if (time_file1.tv_sec != time_file2.tv_sec){
-        return time_file1.tv_sec < time_file2.tv_sec;
-    }else{
-        return time_file1.tv_nsec < time_file2.tv_nsec;
-    }
-}
-
 struct dirent** sort_files(struct dirent** files,int len,char* parent_file,int sort_by_modified){
     //Insertion Sort
     struct dirent* key;
@@ -118,7 +126,7 @@ struct dirent** sort_files(struct dirent** files,int len,char* parent_file,int s
         key = files[i]; //take value
         j = i;
         if (sort_by_modified){
-            while(j > 0 && last_modif_compare(files[j-1],key,parent_file)) {
+            while(j > 0 && last_modif_compare(files[j-1]->d_name,key->d_name,parent_file)) {
                 files[j] = files[j-1];
                 j--;
             }
