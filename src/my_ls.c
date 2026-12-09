@@ -20,7 +20,7 @@ int simple_ls(char* path,int dot,int sort_by_modified){
     if(all_files == NULL){
         return 1;
     }
-    all_files = sort_files(all_files,len,path,sort_by_modified);
+    sort_files(all_files,len,path,sort_by_modified);
 
     // ** // Printing contents
     for(int i = 0;i < len; i++){

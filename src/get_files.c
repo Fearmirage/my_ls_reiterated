@@ -118,7 +118,7 @@ void sort_paths(char** paths,size_t path_count,int sort_by_modified){
     }
 }
 
-struct dirent** sort_files(struct dirent** files,int len,char* parent_file,int sort_by_modified){
+void sort_files(struct dirent** files,int len,char* parent_file,int sort_by_modified){
     //Insertion Sort
     struct dirent* key;
     int j;
@@ -139,5 +139,5 @@ struct dirent** sort_files(struct dirent** files,int len,char* parent_file,int s
 
         files[j] = key; //insert in right place
     }
-    return files;
+    return;
 }
