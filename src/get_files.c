@@ -95,22 +95,28 @@ int last_modif_compare(char* file1_name,char* file2_name,char* parent_file){
     struct timespec time_file2 = get_when_last_modified(file2_name,parent_file);
     if (time_file1.tv_sec != time_file2.tv_sec){
         return time_file1.tv_sec < time_file2.tv_sec;
-    }else{
+    }else if(time_file1.tv_nsec != time_file2.tv_nsec){
         return time_file1.tv_nsec < time_file2.tv_nsec;
+    }else{
+        return my_strcmp(file1_name,file2_name) > 0;
+    }
+}
+int my_ls_compare(char* file1_name,char* file2_name,char* parent_file,int sort_by_modified){
+    if(sort_by_modified){
+        return last_modif_compare(file1_name,file2_name,parent_file);
+    }else{
+        return my_strcmp(file1_name,file2_name) > 0;
     }
 }
 
 void sort_paths(char** paths,size_t path_count,int sort_by_modified){
     //Insertion Sort
-    if(sort_by_modified){
-        sort_by_modified = 0; // avoids unused variable error
-    }
     char* key;
     size_t j;
     for(size_t i = 0; i<path_count; i++) {
         key = paths[i]; //take value
         j = i;
-        while(j > 0 && my_strcmp(paths[j-1], key) > 0) {
+        while(j > 0 && my_ls_compare(paths[j-1],key,"./",sort_by_modified)) {
             paths[j] = paths[j-1];
             j--;
         }
@@ -125,16 +131,9 @@ void sort_files(struct dirent** files,int len,char* parent_file,int sort_by_modi
     for(int i = 1; i<len; i++) {
         key = files[i]; //take value
         j = i;
-        if (sort_by_modified){
-            while(j > 0 && last_modif_compare(files[j-1]->d_name,key->d_name,parent_file)) {
-                files[j] = files[j-1];
-                j--;
-            }
-        }else{
-            while(j > 0 && my_strcmp(files[j-1]->d_name, key->d_name) > 0) {
-                files[j] = files[j-1];
-                j--;
-            }
+        while(j > 0 && my_ls_compare(files[j-1]->d_name,key->d_name,parent_file,sort_by_modified)) {
+            files[j] = files[j-1];
+            j--;
         }
 
         files[j] = key; //insert in right place
