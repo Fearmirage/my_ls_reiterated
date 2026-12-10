@@ -1,6 +1,3 @@
-#include <stdio.h>
-#include <dirent.h>
-
 #include "utils.h"
 
 int my_strlen(char* string){
