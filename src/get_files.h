@@ -1,6 +1,5 @@
 int is_directory(char* path);
 int file_exists(char* path);
-int what_is(char* path);
 int get_num_of_files(char* dirname,int dot);
 struct dirent** get_all_files(char* dirname, int len,int dot);
 struct timespec get_when_last_modified(char* file_name,char* parent_file);

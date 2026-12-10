@@ -23,15 +23,6 @@ int file_exists(char* path){
     else return 0;
 }
 
-int what_is(char* path){
-    // returns 1 if path is a directory, 0 if path is a file, -1 if it doesn't exist
-    if(is_directory(path)){
-        return 1;
-    }else if (file_exists(path)){
-        return 0;
-    }else return -1;
-}
-
 int get_num_of_files(char* dirname,int dot){
     DIR* dir = opendir(dirname);
     if (dir == NULL){
